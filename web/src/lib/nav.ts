@@ -6,6 +6,16 @@
  */
 export const HASH_ROUTES = import.meta.env.MODE === "demo";
 
+/**
+ * Whether the real bank is behind this page. The demo (also published on GitHub Pages) has
+ * only the customer app and the mock bank: no staff console, classic pages or API docs, so
+ * links to those are left out.
+ */
+export const HAS_BACKEND = import.meta.env.MODE !== "demo";
+
+/** The project's source code, linked from the demo in place of the pages it doesn't have. */
+export const SOURCE_URL = "https://github.com/MSRishab007/unbeatable-bank";
+
 /** The app's current path, e.g. "/pay". */
 export const here = (): string => (HASH_ROUTES ? location.hash.slice(1).split("?")[0] || "/" : location.pathname);
 
@@ -17,7 +27,8 @@ export function go(path: string) {
 }
 
 /** A full link to a page of the app, e.g. for a QR code. */
-export const appUrl = (path: string): string => `${location.origin}${HASH_ROUTES ? "/#" : ""}${path}`;
+export const appUrl = (path: string): string =>
+  HASH_ROUTES ? `${location.origin}${location.pathname}#${path}` : `${location.origin}${path}`;   // the demo may live in a folder
 
 /**
  * Old links and printed QR codes used /#/pay?to=...; keep them working by moving the hash

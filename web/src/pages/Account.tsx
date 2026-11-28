@@ -18,6 +18,7 @@ import { queryClient } from "@/lib/query";
 import { withPinContext } from "@/lib/session";
 import { payable, PRODUCT, type Account, type Entry } from "@/lib/types";
 import { cn, copyText, day, groupDigits, inr, moneySize, toPaise, when, words } from "@/lib/utils";
+import { HAS_BACKEND } from "@/lib/nav";
 
 type Balance = { available_balance: number; ledger_balance: number; accrued_interest?: number };
 
@@ -197,7 +198,7 @@ export default function AccountPage() {
           </dl>
         </div>
 
-        <Section title="Passbook" className="lg:mt-0" action={
+        <Section title="Passbook" className="lg:mt-0" action={HAS_BACKEND &&
           <a href={`/classic/#/accounts/${a.account_id}`} className={cn(sectionLink, "inline-flex items-center gap-1")}>Statements and nominees <ExternalLink className="size-3.5" /></a>
         }>
           {!entries ? <Skeleton className="h-72 rounded-card" /> : groups.length ? (

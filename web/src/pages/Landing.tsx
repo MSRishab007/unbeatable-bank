@@ -7,6 +7,7 @@ import { Headline } from "@/components/Headline";
 import { SwipeButton } from "@/components/SwipeButton";
 import { Button } from "@/components/ui/button";
 import { spring } from "@/lib/motion";
+import { HAS_BACKEND, SOURCE_URL } from "@/lib/nav";
 
 const CHECKS: [string, string][] = [
   ["Duplicate check", "One reference, one payment. Swiping twice can't move money twice."],
@@ -162,10 +163,16 @@ export default function Landing() {
       <footer className="mx-auto flex max-w-[1320px] flex-col gap-6 px-gutter pb-12 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Logo size="sm" />
         <nav aria-label="More" className="flex flex-wrap gap-x-6 gap-y-2">
-          <a className="hover:text-ink" href="/classic/#/staff">Staff console</a>
-          <a className="hover:text-ink" href="/classic/">Verify a statement</a>
-          <a className="hover:text-ink" href="/api/docs">API</a>
-          <a className="hover:text-ink" href="/classic/">Classic app</a>
+          {HAS_BACKEND ? (
+            <>
+              <a className="hover:text-ink" href="/classic/#/staff">Staff console</a>
+              <a className="hover:text-ink" href="/classic/">Verify a statement</a>
+              <a className="hover:text-ink" href="/api/docs">API</a>
+              <a className="hover:text-ink" href="/classic/">Classic app</a>
+            </>
+          ) : (
+            <a className="hover:text-ink" href={SOURCE_URL}>Source code and design document</a>
+          )}
         </nav>
         <p>A Cloud Computing project, BITS Pilani.</p>
       </footer>

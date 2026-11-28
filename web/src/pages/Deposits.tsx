@@ -14,6 +14,7 @@ import { payable, PRODUCT, type Deposit, type Quote, type Rates } from "@/lib/ty
 import { CountUp } from "@/components/ui/count-up";
 import { spring } from "@/lib/motion";
 import { cn, day, inr, pct, toPaise, uuid, words } from "@/lib/utils";
+import { HAS_BACKEND } from "@/lib/nav";
 
 const span = (r: { min_days: number; max_days: number }) => {
   const f = (d: number) => (d >= 365 ? `${+(d / 365).toFixed(1)} yr` : `${d} days`);
@@ -175,7 +176,7 @@ export default function Deposits() {
                     {live && (
                       <div className="mt-2 flex gap-2 sm:justify-end">
                         <Button size="sm" variant="secondary" onClick={() => setClosing(d)}>Close early</Button>
-                        <Button size="sm" variant="ghost" asChild><a href={`/classic/#/accounts/${d.deposit_id}`}>Nominees</a></Button>
+                        {HAS_BACKEND && <Button size="sm" variant="ghost" asChild><a href={`/classic/#/accounts/${d.deposit_id}`}>Nominees</a></Button>}
                       </div>
                     )}
                   </div>

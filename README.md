@@ -13,6 +13,7 @@ Dynamo-style storage.
 | Design document | [docs/report/main.pdf](docs/report/main.pdf) (LaTeX source: [docs/report/main.tex](docs/report/main.tex)) |
 | Task division | [task_division.txt](task_division.txt) |
 | Live site | https://unbeatable-bank.duckdns.org (while the cluster is running) |
+| Demo of the customer app (sample data, no backend) | https://msrishab007.github.io/unbeatable-bank/ |
 | Deployment guide and demo script | [docs/DEPLOY.md](docs/DEPLOY.md) |
 
 ## Team
@@ -85,7 +86,8 @@ python scripts/smoke_test.py
 ```
 
 Then open http://localhost:8080. Without any backend, `make demo` runs the customer app
-with built-in sample data.
+with built-in sample data; the same demo is published on GitHub Pages by
+`.github/workflows/pages.yml`.
 
 ## Tests
 

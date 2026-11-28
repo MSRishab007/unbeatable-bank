@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { finishSignIn, login, verifyDevice, type DeviceChallenge } from "@/lib/auth";
 import { spring } from "@/lib/motion";
 import { normaliseIdentifier } from "@/lib/utils";
+import { HAS_BACKEND } from "@/lib/nav";
 
 function AuthFrame({ children, aside }: { children: React.ReactNode; aside: React.ReactNode }) {
   return (
@@ -165,9 +166,11 @@ export function SignIn() {
             <p className="mt-8 text-center text-[15px] text-muted">
               New here? <Link to="/register" className="font-semibold text-accent-text underline underline-offset-2">Open an account</Link>
             </p>
-            <p className="mt-3 text-center text-sm text-muted">
-              Bank staff? <a href="/classic/#/staff" className="font-semibold text-ink-2 underline underline-offset-2 hover:text-ink">Open the staff console</a>
-            </p>
+            {HAS_BACKEND && (
+              <p className="mt-3 text-center text-sm text-muted">
+                Bank staff? <a href="/classic/#/staff" className="font-semibold text-ink-2 underline underline-offset-2 hover:text-ink">Open the staff console</a>
+              </p>
+            )}
           </motion.div>
         )}
       <ForgotPassword open={forgot} onOpenChange={setForgot} />

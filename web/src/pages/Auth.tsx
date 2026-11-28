@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { finishSignIn, login, verifyDevice, type DeviceChallenge } from "@/lib/auth";
 import { spring } from "@/lib/motion";
 import { normaliseIdentifier } from "@/lib/utils";
-import { HAS_BACKEND } from "@/lib/nav";
+import { HAS_BACKEND, STAFF_URL } from "@/lib/nav";
 
 function AuthFrame({ children, aside }: { children: React.ReactNode; aside: React.ReactNode }) {
   return (
@@ -133,12 +133,12 @@ export function SignIn() {
   const [challenge, setChallenge] = useState<{ c: DeviceChallenge; id: string } | null>(null);
   const done = () => nav(params.get("next") || "/home", { replace: true });
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(e: React.FormEvent | null, as?: { id: string; password: string }) {
+    e?.preventDefault();
     setBusy(true); setError("");
-    const id = normaliseIdentifier(identifier);
+    const id = normaliseIdentifier(as?.id ?? identifier);
     try {
-      const r = await login(id, password);
+      const r = await login(id, as?.password ?? password);
       if (r.challenge) setChallenge({ c: r.challenge, id });
       else { await finishSignIn(r.tokens!, id); done(); }
     } catch (ex) { setError((ex as Error).message); } finally { setBusy(false); }
@@ -153,6 +153,14 @@ export function SignIn() {
           <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={spring.page}>
             <h1 className="font-display text-[32px] font-semibold tracking-tight">Sign in</h1>
             <p className="mt-2 text-muted">Use the email or mobile number you registered with.</p>
+            {!HAS_BACKEND && (
+              <div className="mt-6 rounded-card bg-sun-soft p-4">
+                <p className="text-[15px] font-semibold">This is a demo with sample data</p>
+                <p className="mt-1 text-sm text-ink-2">Sign in as Asha, a sample customer, to try payments, deposits and the fraud checks. Nothing reaches a real bank.</p>
+                <Button type="button" variant="sun" className="mt-3 w-full" disabled={busy}
+                  onClick={() => submit(null, { id: "asha@example.com", password: "demo" })}>Try the demo as Asha</Button>
+              </div>
+            )}
             <form className="mt-8 space-y-5" onSubmit={submit}>
               <Field label="Email or mobile number" htmlFor="identifier">
                 <Input id="identifier" name="identifier" autoComplete="username" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoFocus />
@@ -166,11 +174,9 @@ export function SignIn() {
             <p className="mt-8 text-center text-[15px] text-muted">
               New here? <Link to="/register" className="font-semibold text-accent-text underline underline-offset-2">Open an account</Link>
             </p>
-            {HAS_BACKEND && (
-              <p className="mt-3 text-center text-sm text-muted">
-                Bank staff? <a href="/classic/#/staff" className="font-semibold text-ink-2 underline underline-offset-2 hover:text-ink">Open the staff console</a>
-              </p>
-            )}
+            <p className="mt-3 text-center text-sm text-muted">
+              Bank staff? <a href={STAFF_URL} className="font-semibold text-ink-2 underline underline-offset-2 hover:text-ink">Open the staff console</a>
+            </p>
           </motion.div>
         )}
       <ForgotPassword open={forgot} onOpenChange={setForgot} />

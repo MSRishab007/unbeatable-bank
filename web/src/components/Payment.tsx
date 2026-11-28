@@ -13,6 +13,8 @@ import { haptic, spring } from "@/lib/motion";
 import { refreshMoney } from "@/lib/query";
 import type { Payment } from "@/lib/types";
 import { cn, groupDigits, initials, inr, reducedMotion, short, when, words } from "@/lib/utils";
+import { HAS_BACKEND } from "@/lib/nav";
+import { BANDS, RULE_WEIGHTS } from "@/lib/demoRules";
 
 const AVATAR = ["bg-sun text-sun-ink", "bg-accent-soft text-accent-text", "bg-night text-on-night", "bg-success-soft text-success-text", "bg-sunken text-ink", "bg-danger-soft text-danger"];
 export function Avatar({ name, className }: { name?: string | null; className?: string }) {
@@ -112,7 +114,12 @@ export function Checks({ p, animate = true }: { p: Payment; animate?: boolean })
                 <p className="text-[13px] leading-snug text-muted">{i === stop && kind === "fail" ? p.decline_message || notes[i] : notes[i]}</p>
               )}
               {i === 4 && !!p.risk_reasons?.length && (
-                <div className="mt-1.5 flex flex-wrap gap-1">{p.risk_reasons.map((r) => <Badge key={r} tone={kind === "pass" ? "neutral" : "warn"}>{words(r)}</Badge>)}</div>
+                <div className="mt-1.5 flex flex-wrap gap-1">{p.risk_reasons.map((r) => (
+                  <Badge key={r} tone={kind === "pass" ? "neutral" : "warn"}>{words(r)}{!HAS_BACKEND && RULE_WEIGHTS[r] ? ` +${RULE_WEIGHTS[r]}` : ""}</Badge>
+                ))}</div>
+              )}
+              {i === 4 && !HAS_BACKEND && p.risk_score != null && (
+                <p className="mt-1.5 text-[12px] leading-snug text-muted">Each rule that fires adds its weight. {BANDS}</p>
               )}
             </motion.div>
           </li>

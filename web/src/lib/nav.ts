@@ -16,6 +16,9 @@ export const HAS_BACKEND = import.meta.env.MODE !== "demo";
 /** The project's source code, linked from the demo in place of the pages it doesn't have. */
 export const SOURCE_URL = "https://github.com/MSRishab007/unbeatable-bank";
 
+/** The staff console. The demo carries its own copy, with sample data, in a folder next to it. */
+export const STAFF_URL = HAS_BACKEND ? "/classic/#/staff" : "classic/#/staff";
+
 /** The app's current path, e.g. "/pay". */
 export const here = (): string => (HASH_ROUTES ? location.hash.slice(1).split("?")[0] || "/" : location.pathname);
 

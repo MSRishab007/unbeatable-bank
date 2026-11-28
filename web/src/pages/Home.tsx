@@ -17,6 +17,8 @@ import { spring } from "@/lib/motion";
 import { queryClient, useAccounts, useMe, usePayments } from "@/lib/query";
 import { payable, PRODUCT, type Account, type Me, type Payment } from "@/lib/types";
 import { cn, groupDigits, moneySize, reducedMotion } from "@/lib/utils";
+import { HAS_BACKEND } from "@/lib/nav";
+import { DemoTry } from "@/components/DemoTry";
 
 const hour = new Date().getHours();
 const GREETING = hour < 5 ? "Up late" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -184,6 +186,8 @@ export default function Home() {
             </Link>
           ))}
         </nav>
+
+        {!HAS_BACKEND && <DemoTry />}
 
         <Section title="Recent payments" className="mt-7" action={payments.data?.length ? <Link to="/activity" className={sectionLink}>See all</Link> : null}>
           {payments.isLoading ? <Skeleton className="h-48 rounded-card" /> : payments.data?.length ? (

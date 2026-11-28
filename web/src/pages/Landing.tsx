@@ -7,7 +7,7 @@ import { Headline } from "@/components/Headline";
 import { SwipeButton } from "@/components/SwipeButton";
 import { Button } from "@/components/ui/button";
 import { spring } from "@/lib/motion";
-import { HAS_BACKEND, SOURCE_URL } from "@/lib/nav";
+import { HAS_BACKEND, SOURCE_URL, STAFF_URL } from "@/lib/nav";
 
 const CHECKS: [string, string][] = [
   ["Duplicate check", "One reference, one payment. Swiping twice can't move money twice."],
@@ -171,7 +171,10 @@ export default function Landing() {
               <a className="hover:text-ink" href="/classic/">Classic app</a>
             </>
           ) : (
-            <a className="hover:text-ink" href={SOURCE_URL}>Source code and design document</a>
+            <>
+              <a className="hover:text-ink" href={STAFF_URL}>Staff console (sample data)</a>
+              <a className="hover:text-ink" href={SOURCE_URL}>Source code and design document</a>
+            </>
           )}
         </nav>
         <p>A Cloud Computing project, BITS Pilani.</p>

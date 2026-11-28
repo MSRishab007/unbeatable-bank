@@ -81,7 +81,7 @@ export default function Pay() {
   const [lookup, setLookup] = useState<{ busy?: boolean; error?: string }>({});
   const [amount, setAmount] = useState(params.get("amount") || "");
   const [note, setNote] = useState(params.get("note") || "");
-  const [channel, setChannel] = useState(params.get("to") ? "QR_PAYMENT" : "TRANSFER");
+  const [channel, setChannel] = useState(params.get("channel") === "TRANSFER" || !params.get("to") ? "TRANSFER" : "QR_PAYMENT");
   const [result, setResult] = useState<Payment | null>(null);
   const [journey, setJourney] = useState<Payment | null>(null);
   const [tookMs, setTookMs] = useState(0);

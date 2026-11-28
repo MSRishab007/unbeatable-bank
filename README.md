@@ -13,8 +13,10 @@ Dynamo-style storage.
 | Design document | [docs/report/main.pdf](docs/report/main.pdf) (LaTeX source: [docs/report/main.tex](docs/report/main.tex)) |
 | Task division | [task_division.txt](task_division.txt) |
 | Live site | https://unbeatable-bank.duckdns.org (while the cluster is running) |
-| Demo of the customer app (sample data, no backend) | https://msrishab007.github.io/unbeatable-bank/ |
+| Demo with sample data (customer app and staff console, no backend) | https://msrishab007.github.io/unbeatable-bank/ |
 | Deployment guide and demo script | [docs/DEPLOY.md](docs/DEPLOY.md) |
+
+<p align="center"><img src="docs/demo-payment.gif" width="300" alt="A ₹500 payment in the demo: the six checks fill a ring, then 'Completed in 0.30 s'"></p>
 
 ## Team
 
@@ -87,7 +89,8 @@ python scripts/smoke_test.py
 
 Then open http://localhost:8080. Without any backend, `make demo` runs the customer app
 with built-in sample data; the same demo is published on GitHub Pages by
-`.github/workflows/pages.yml`.
+`.github/workflows/pages.yml`. It includes the staff console, and the two share the sample
+bank: a payment held in the customer app can be released from the fraud desk.
 
 ## Tests
 

@@ -26,19 +26,19 @@ export const entries: Entry[] = [
 ];
 
 export const names: Record<string, string> = {
-  "500100020001": "Ravi Kumar", "500100020002": "Meera Shah", "500100020003": "Toit Brewpub", "500100020004": "Imran Qureshi",
+  "500100020001": "Ravi Kumar", "500100020002": "Meera Shah", "500100020003": "Lakeview Cafe", "500100020004": "Imran Qureshi",
   "500100020005": "Sana Verghese",
 };
 
 const pay = (id: string, mins: number, to: string, amount: number, status: Payment["status"], extra: Partial<Payment> = {}): Payment => ({
   txn_id: id, status, amount, to_display_name: names[to], payee_ref: to, to_account_number: to, from_account_id: "acc-savings",
-  created_at: ago(mins), risk_score: 6, risk_decision: "ALLOW", risk_reasons: [], channel: "TRANSFER", ...extra,
+  created_at: ago(mins), risk_score: 0, risk_decision: "ALLOW", risk_reasons: [], channel: "TRANSFER", ...extra,
 });
 export const payments: Payment[] = [
   pay("7c1d2a90-0001", 40, "500100020001", 25_000, "COMPLETED", { note: "Chai and samosas", channel: "QR_PAYMENT" }),
   pay("7c1d2a90-0002", 190, "500100020003", 184_000, "COMPLETED", { note: "Dinner" }),
-  pay("7c1d2a90-0003", 60 * 26, "500100020002", 700_000, "COMPLETED", { note: "Rent", risk_score: 31 }),
-  pay("7c1d2a90-0004", 60 * 28, "500100020004", 2_000_000, "HELD", { risk_score: 78, risk_decision: "REVIEW", risk_reasons: ["NEW_PAYEE", "HIGH_AMOUNT"] }),
+  pay("7c1d2a90-0003", 60 * 26, "500100020002", 700_000, "COMPLETED", { note: "Rent", risk_score: 30, risk_decision: "CHALLENGE", risk_reasons: ["AMOUNT_ANOMALY"] }),
+  pay("7c1d2a90-0004", 60 * 28, "500100020004", 2_000_000, "HELD", { risk_score: 70, risk_decision: "HOLD", risk_reasons: ["NEW_DEVICE", "NEW_PAYEE", "ATO_PATTERN"] }),
   pay("7c1d2a90-0005", 60 * 50, "500100020005", 9_900_000, "DECLINED", { decline_code: "PER_TXN_LIMIT", decline_message: "That's over your ₹50,000 limit for one payment. Raise the limit on the account page, or send less." }),
   pay("7c1d2a90-0006", 60 * 75, "500100020001", 60_000, "COMPLETED", { note: "Cab" }),
 ];

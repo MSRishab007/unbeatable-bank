@@ -1,15 +1,17 @@
 name: Demo site
 
-# Publishes the offline demo of the customer app (npm run demo:build) to GitHub Pages, so the
-# app can be tried while the cluster is off. It runs in the browser against the mock bank in
-# web/src/mocks: no backend, no cloud, and no real data.
+# Publishes the offline demo (npm run demo:build: the customer app and the staff console) to
+# GitHub Pages, so the bank can be tried while the cluster is off. It runs in the browser
+# against the mock bank in web/src/mocks: no backend, no cloud, and no real data.
 #
 # One-time setup in the repository: Settings > Pages > Source: GitHub Actions.
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    # The demo also carries the classic staff console and shows the real rule files.
+    paths: ["web/**", "services/gateway/static/classic/**", "services/risk/config/**",
+            "services/ratelimit/config/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

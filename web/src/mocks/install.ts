@@ -10,6 +10,8 @@
 //   Amounts       ₹7,000 is challenged, ₹20,000 is held, over ₹50,000 is declined, anything else goes through
 //   Account numbers starting 5001 0002 000x are real payees; anything starting with 9 doesn't exist
 import * as fx from "./fixtures";
+import { acct, complete, DEMO_STORE, load, payByMobile, save, startOver } from "./bank";
+import { queryClient } from "@/lib/query";
 import type { Payment } from "@/lib/types";
 
 const PAY_PIN = "123456", APP_PIN = "1234", OTP = "654321";
@@ -19,8 +21,7 @@ const json = (status: number, body?: unknown) =>
 const fail = (status: number, error: string, message: string, details?: unknown) => json(status, { error, message, details });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const nameOf = (n: string) => fx.names[n] || (/^9/.test(n) ? null : `Account ${n.slice(-4)}`);
-let seq = 100;
-const payByMobile = { enabled: false, mobile: "+919876543210", receiving_account_id: null as string | null };
+let seq = 100 + Math.floor(Math.random() * 800);   // ids stay unique across reloads (the state is remembered)
 
 function needPin(req: Request, kind: "PAYMENT" | "APP") {
   const pin = req.headers.get("X-Pin");
@@ -81,7 +82,7 @@ async function handle(req: Request, url: URL): Promise<Response> {
     const rest = x[2] || "";
     if (m === "GET" && !rest) return json(200, a);
     if (rest === "/balance") return json(200, { available_balance: a.available_balance, ledger_balance: a.ledger_balance, accrued_interest: a.product_type === "SAVINGS" ? 18_420 : 0 });
-    if (rest === "/transactions") return json(200, a.account_id === "acc-savings" ? fx.entries : []);
+    if (rest === "/transactions") return json(200, fx.entries.filter((e: any) => (e.account_id ?? "acc-savings") === a.account_id));
     if (rest === "/limits") { const no = needPin(req, "PAYMENT"); if (no) return no; Object.assign(a, body); return json(200, a); }
     if (rest === "/alias") { a.alias = `${body.alias}@unbeatable`; return json(200, { alias: a.alias }); }
     if (rest === "/freeze") { a.status = "FROZEN"; a.freeze_reason = body.reason; return json(200, a); }
@@ -123,12 +124,18 @@ async function handle(req: Request, url: URL): Promise<Response> {
     const name = kind === "ACCOUNT_NUMBER" ? nameOf(to) || to : "Ravi Kumar";
     const pay: Payment = { txn_id: crypto.randomUUID(), status: "COMPLETED", amount: body.amount, to_display_name: name, payee_ref: to,
       to_account_number: kind === "ACCOUNT_NUMBER" ? to : "500100020001", payee_kind: kind, processing_ms: 240 + Math.round(Math.random() * 260), from_account_id: body.from_account_id, note: body.note, created_at: new Date().toISOString(),
-      risk_score: 4, risk_decision: "ALLOW", risk_reasons: [], channel: body.channel };
+      risk_score: 0, risk_decision: "ALLOW", risk_reasons: [], channel: body.channel };
     if (body.amount > 5_000_000) Object.assign(pay, { status: "DECLINED", decline_code: "PER_TXN_LIMIT", risk_score: null,
       decline_message: "That's over your ₹50,000 limit for one payment. Raise the limit on the account page, or send less." });
-    else if (body.amount === 700_000) Object.assign(pay, { status: "CHALLENGE", risk_score: 58, risk_decision: "CHALLENGE", risk_reasons: ["NEW_DEVICE", "NEW_PAYEE"] });
-    else if (body.amount === 2_000_000) Object.assign(pay, { status: "HELD", risk_score: 81, risk_decision: "REVIEW", risk_reasons: ["HIGH_AMOUNT", "UNUSUAL_HOUR"] });
-    else { const a = fx.accounts.find((v) => v.account_id === body.from_account_id); if (a) { a.available_balance! -= body.amount; a.ledger_balance! -= body.amount; } }
+    else if (body.amount === 700_000) Object.assign(pay, { status: "CHALLENGE", risk_score: 50, risk_decision: "CHALLENGE", risk_reasons: ["AMOUNT_ANOMALY", "NEW_DEVICE"] });
+    else if (body.amount === 2_000_000) {
+      Object.assign(pay, { status: "HELD", risk_score: 70, risk_decision: "HOLD", risk_reasons: ["NEW_DEVICE", "NEW_PAYEE", "ATO_PATTERN"] });
+      const a = acct(body.from_account_id); if (a) a.available_balance! -= body.amount;      // set aside until an analyst decides
+    } else {
+      const a = acct(body.from_account_id);
+      if (a && a.available_balance! < body.amount) Object.assign(pay, { status: "DECLINED", decline_code: "INSUFFICIENT_FUNDS", decline_message: "There isn't enough in this account. Nothing was taken." });
+      else complete(pay);
+    }
     fx.payments.unshift(pay);
     return json(pay.status === "DECLINED" ? 422 : 201, pay);
   }
@@ -136,10 +143,12 @@ async function handle(req: Request, url: URL): Promise<Response> {
     const pay = fx.payments.find((v) => v.txn_id === x![1])!;
     if (body.otp !== OTP) return fail(400, "BAD_CODE", "That code isn't right. Check your email or phone and try again.");
     Object.assign(pay, { status: "COMPLETED", risk_decision: "ALLOW" });
+    complete(pay);
     return json(200, pay);
   }
   if ((x = is("POST", /^\/payments\/([^/]+)\/deny$/))) {
     const pay = fx.payments.find((v) => v.txn_id === x![1])!;
+    if (pay.status === "HELD") { const a = acct(pay.from_account_id); if (a) a.available_balance! += pay.amount; }   // the money set aside comes back
     Object.assign(pay, { status: "DECLINED", decline_code: "CUSTOMER_DENIED", decline_message: "You told us this wasn't you. The payment was cancelled." });
     return json(200, pay);
   }
@@ -186,13 +195,19 @@ async function handle(req: Request, url: URL): Promise<Response> {
 }
 
 export function installMockBank() {
+  load();
+  // The staff console open in another tab released or cancelled a payment: show it here at once.
+  addEventListener("storage", (e) => { if (e.key === DEMO_STORE) { load(); queryClient.invalidateQueries(); } });
   const real = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const req = new Request(input, init);
     const url = new URL(req.url);
     if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return real(input, init);
     await wait(180 + Math.random() * 220);
-    return handle(req, url);
+    load();
+    const res = await handle(req, url);
+    if (req.method !== "GET") save();
+    return res;
   };
   showDemoCard();
   console.info("[mock bank] answering /api from src/mocks. Payment PIN 123456, app PIN 1234, one-time code 654321.");
@@ -212,7 +227,10 @@ function showDemoCard() {
       <b style="color:var(--color-on-night)">App PIN:</b> 1234<br>
       <b style="color:var(--color-on-night)">One-time code:</b> 654321<br>
       <b style="color:var(--color-on-night)">Pay to:</b> 5001 0002 0001<br>
-      ₹7,000 asks for a code, ₹20,000 is held, over ₹50,000 is declined.
+      ₹7,000 asks for a code, ₹20,000 is held, over ₹50,000 is declined.<br>
+      <span style="display:block;margin-top:6px">What you do is kept in this browser.
+      <button type="button" id="demo-reset" style="color:var(--color-sun);font-weight:700;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer">Start over</button></span>
     </div>`;
   document.body.appendChild(card);
+  card.querySelector("#demo-reset")!.addEventListener("click", startOver);
 }

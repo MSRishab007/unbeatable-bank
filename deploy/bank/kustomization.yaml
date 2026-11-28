@@ -25,31 +25,31 @@ configMapGenerator:
 images:
 - name: unbeatable/dynastore
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/dynastore
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/gateway
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/gateway
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/identity
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/identity
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/account
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/account
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/ledger
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/ledger
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/intake
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/intake
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/ratelimit
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/ratelimit
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/risk
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/risk
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/fraud
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/fraud
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
 - name: unbeatable/deposits
   newName: us-central1-docker.pkg.dev/unbeatable-bank-17/unbeatable/deposits
-  newTag: 3afd64fd1a68845c518da0091382be3d8ed285b6
+  newTag: a7ecfc4bae5afed93127e42fce17a0725a2c7d14
